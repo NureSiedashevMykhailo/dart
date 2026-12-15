@@ -1,2 +1,107 @@
-A sample command-line application with an entrypoint in `bin/`, library code
-in `lib/`, and example unit test in `test/`.
+# Клуб настільних ігор (`board_game_club`)
+
+Консольний застосунок мовою Dart, реалізований у межах **Лабораторної роботи № 1** («Функції, колекції, рядки й дати») з дисципліни «Програмування мовою Dart».
+
+- **Варіант:** 14 — Клуб настільних ігор (`гра`: назва, видавець, кількість гравців, тривалість партії, складність, рік випуску; доповнено кодом каталогу `BGC-YYYY-NNNN` і датою надходження `addedDate`).
+- **Виконав:** Сєдашев М.В., група ПЗПІ-23-9.
+- **Викладач:** асистент каф. ПІ М. Д. Баличев.
+- **Репозиторій:** https://github.com/NureSiedashevMykhailo/dart
+
+---
+
+## 1. Структура репозиторію та розподіл відповідальності
+
+Проєкт організовано за конвенціями пакетів Dart (Effective Dart):
+
+```text
+board_game_club/
+├── bin/
+│   └── board_game_club.dart      # Точка входу (main): оркестрація та вивід у консоль
+├── lib/
+│   ├── board_game_club.dart      # Публічний barrel-файл бібліотеки
+│   └── src/
+│       ├── models.dart           # Іменовані константи та typedef-типи записів (Record)
+│       ├── dataset.dart          # Константний CSV-набір (18 рядків: 13 валідних, 3 пошкоджені, 2 невалідні)
+│       ├── parser.dart           # Розбір CSV через tryParse без try/catch + сувора перевірка дат
+│       ├── validator.dart        # Доменна валідація діапазонів і формату коду каталогу
+│       ├── analytics.dart        # 3 конвеєри where/map/fold, пошук, групування, сортування, замикання
+│       └── formatting.dart       # Маскування RegExp (replaceAllMapped), DateTime.difference, StringBuffer
+├── docs/
+│   └── Dart-board_game_club-Сєдашев-лб1.pdf
+├── analysis_options.yaml         # Суворий набір правил лінтера (lints/recommended + додаткові правила)
+├── pubspec.yaml                  # Конфігурація пакета та dev_dependencies
+└── README.md
+```
+
+**Обґрунтування розподілу `bin/` і `lib/`:**
+- Каталог `bin/` містить виключно тонку точку входу (`main`), яка зчитує вхідний набір, викликає функції парсингу, валідації й формування звіту та друкує результат у стандартний потік виводу.
+- Каталог `lib/src/` інкапсулює всю прикладну логіку, розбиту за принципом єдиної відповідальності (моделі, дані, парсинг, валідація, аналітика, форматування), а `lib/board_game_club.dart` формує єдиний публічний інтерфейс бібліотеки. Така структура дозволяє повторно використовувати логіку та ізольовано тестувати кожен модуль.
+
+---
+
+## 2. Обґрунтування вибору типів даних (без класів)
+
+Відповідно до обмежень ЛР 1 у проєкті **не оголошено жодного `class`**. Замість цього використано:
+- **Іменовані записи (`Record`) через `typedef`:**
+  - `BoardGame` — незмінний структурно типізований кортеж із дев’ятьма іменованими полями (`catalogCode`, `title`, `publisher`, `minPlayers`, `maxPlayers`, `durationMinutes`, `complexity`, `releaseYear`, `addedDate`).
+  - `ParseResult` — `({BoardGame? game, String? error})` для явного повернення результату або діагностики помилки без винятків.
+  - `PublisherStats` — агрегована статистика по видавцю (`publisher`, `gameCount`, `averageComplexity`, `averageDurationMinutes`).
+  - `ComplexityFilterCounter` — типізований інтерфейс замикання з трьома функціями (`matches`, `checkedCount`, `matchedCount`).
+- **Колекції `List` та `Map`:** `List<String>` для сирих рядків і повідомлень про помилки, `List<BoardGame>` для валідного каталогу, `Map<String, List<BoardGame>>` для групування за видавцем.
+
+Застосування `typedef` для записів усуває дублювання довгих сигнатур типів, покращує читабельність публічного API та зберігає повну статичну перевірку типів на етапі компіляції.
+
+---
+
+## 3. Обґрунтування складу залежностей
+
+У `pubspec.yaml` відсутні сторонні runtime-залежності (`dependencies` порожній), а в `dev_dependencies` підключено лише офіційний пакет `lints: ^6.0.0`.
+
+| Альтернатива з `pub.dev` | Призначення | Чому обрано стандартну бібліотеку `dart:core` |
+|---|---|---|
+| `package:collection` | Метод `firstOrNull`, групування `groupBy` | Пошук без `StateError` елегантно реалізується через `firstWhere(..., orElse: () => null)` на `Iterable<BoardGame?>`, а групування — через `Map.putIfAbsent` за один прохід $O(n)$. |
+| `package:csv` | Повноцінний RFC 4180 CSV-парсер | Вхідні дані мають фіксований роздільник `;` без екранованих лапок, тому `String.split` у поєднанні з `tryParse` простіший і прозоріший для демонстрації базових механізмів Dart. |
+| `package:intl` | Локалізоване форматування дат і чисел | Для ISO-даті (`YYYY-MM-DD`) та різниці дат у днях достатньо `DateTime.tryParse`, `DateTime.difference`, `Duration.inDays` і `padLeft`. |
+| `package:lints` (залишено у `dev_dependencies`) | Статичний аналіз за Effective Dart | Не потрапляє до runtime-збірки, але забезпечує автоматичний контроль стилю, фінальності локальних змінних і наявності документації `public_member_api_docs`. |
+
+---
+
+## 4. Безпека типів: відсутність `!`, `late` та `dynamic`
+
+У всій кодовій базі (`bin/` та `lib/`) **повністю відсутні**:
+- **оператор примусового розпакування `!` (null assertion);**
+- **ключове слово `late`;**
+- **тип `dynamic`.**
+
+Як цього досягнуто:
+1. **Безпечний парсинг через `tryParse`:** замість `int.parse`/`double.parse` із `try/catch` використано `int.tryParse`, `double.tryParse` і `DateTime.tryParse` (із додатковою перевіркою на календарне переповнення у `_parseStrictIsoDate`).
+2. **Промоція типів (flow-sensitive type promotion):** після перевірки `if (value == null) return ...;` компілятор автоматично підвищує тип із `T?` до `T`, тому оператор `!` не потрібен.
+3. **Перевірка типу `RegExpMatch`:** у `maskCatalogCode` застосовано `if (match is! RegExpMatch)` та оператор злиття з null `?? ''` для безпечного витягування іменованих груп `namedGroup(...)`.
+4. **Лінтерні запобіжники:** у `analysis_options.yaml` увімкнено правила `no_dynamic_casts` та `no_raw_types`, які статично блокують появу неявного `dynamic`.
+
+---
+
+## 5. Запуск та перевірка інструментами Dart SDK
+
+Опорна версія середовища: **Dart SDK 3.14.3 (stable)**.
+
+```powershell
+# 1. Встановлення dev-залежностей (lints)
+dart pub get
+
+# 2. Перевірка форматування (код завершення 0 — без зауважень)
+dart format --output=none --set-exit-if-changed .
+
+# 3. Статичний аналіз
+dart analyze
+
+# 4. Запуск консольного застосунку
+dart run
+```
+
+### Фактичний вивід `dart analyze`
+
+```text
+Analyzing board_game_club...
+No issues found!
+```
