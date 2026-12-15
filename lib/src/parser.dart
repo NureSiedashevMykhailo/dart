@@ -1,6 +1,22 @@
 import 'models.dart';
 
-/// Розбирає один CSV-рядок у запис [BoardGame] без використання `try/catch`.
+const int _catalogCodeIndex = 0;
+const int _titleIndex = 1;
+const int _publisherIndex = 2;
+const int _minPlayersIndex = 3;
+const int _maxPlayersIndex = 4;
+const int _durationMinutesIndex = 5;
+const int _complexityIndex = 6;
+const int _releaseYearIndex = 7;
+const int _addedDateIndex = 8;
+
+const String _isoDateSeparator = '-';
+const int _isoDatePartCount = 3;
+const int _isoYearIndex = 0;
+const int _isoMonthIndex = 1;
+const int _isoDayIndex = 2;
+
+/// Розбирає CSV-рядок [rawLine] у запис [BoardGame] без використання `try/catch`.
 ///
 /// Повертає кортеж [ParseResult]: у разі успіху заповнене поле `game`,
 /// у разі помилки розбору — текстова діагностика у полі `error`.
@@ -14,55 +30,65 @@ ParseResult parseBoardGame(String rawLine) {
     );
   }
 
-  final catalogCode = parts[0];
-  final title = parts[1];
-  final publisher = parts[2];
+  final catalogCode = parts[_catalogCodeIndex];
+  final title = parts[_titleIndex];
+  final publisher = parts[_publisherIndex];
 
-  final minPlayers = int.tryParse(parts[3]);
+  final minPlayers = int.tryParse(parts[_minPlayersIndex]);
   if (minPlayers == null) {
     return (
       game: null,
-      error: 'Некоректне ціле число у полі minPlayers: "${parts[3]}"',
+      error:
+          'Некоректне ціле число у полі minPlayers: '
+          '"${parts[_minPlayersIndex]}"',
     );
   }
 
-  final maxPlayers = int.tryParse(parts[4]);
+  final maxPlayers = int.tryParse(parts[_maxPlayersIndex]);
   if (maxPlayers == null) {
     return (
       game: null,
-      error: 'Некоректне ціле число у полі maxPlayers: "${parts[4]}"',
+      error:
+          'Некоректне ціле число у полі maxPlayers: '
+          '"${parts[_maxPlayersIndex]}"',
     );
   }
 
-  final durationMinutes = int.tryParse(parts[5]);
+  final durationMinutes = int.tryParse(parts[_durationMinutesIndex]);
   if (durationMinutes == null) {
     return (
       game: null,
-      error: 'Некоректне ціле число у полі durationMinutes: "${parts[5]}"',
+      error:
+          'Некоректне ціле число у полі durationMinutes: '
+          '"${parts[_durationMinutesIndex]}"',
     );
   }
 
-  final complexity = double.tryParse(parts[6]);
+  final complexity = double.tryParse(parts[_complexityIndex]);
   if (complexity == null) {
     return (
       game: null,
-      error: 'Некоректне дійсне число у полі complexity: "${parts[6]}"',
+      error:
+          'Некоректне дійсне число у полі complexity: '
+          '"${parts[_complexityIndex]}"',
     );
   }
 
-  final releaseYear = int.tryParse(parts[7]);
+  final releaseYear = int.tryParse(parts[_releaseYearIndex]);
   if (releaseYear == null) {
     return (
       game: null,
-      error: 'Некоректне ціле число у полі releaseYear: "${parts[7]}"',
+      error:
+          'Некоректне ціле число у полі releaseYear: '
+          '"${parts[_releaseYearIndex]}"',
     );
   }
 
-  final addedDate = _parseStrictIsoDate(parts[8]);
+  final addedDate = _parseStrictIsoDate(parts[_addedDateIndex]);
   if (addedDate == null) {
     return (
       game: null,
-      error: 'Некоректна дата у полі addedDate: "${parts[8]}"',
+      error: 'Некоректна дата у полі addedDate: "${parts[_addedDateIndex]}"',
     );
   }
 
@@ -88,14 +114,14 @@ DateTime? _parseStrictIsoDate(String rawDate) {
     return null;
   }
 
-  final parts = rawDate.split('-');
-  if (parts.length != 3) {
+  final parts = rawDate.split(_isoDateSeparator);
+  if (parts.length != _isoDatePartCount) {
     return null;
   }
 
-  final year = int.tryParse(parts[0]);
-  final month = int.tryParse(parts[1]);
-  final day = int.tryParse(parts[2]);
+  final year = int.tryParse(parts[_isoYearIndex]);
+  final month = int.tryParse(parts[_isoMonthIndex]);
+  final day = int.tryParse(parts[_isoDayIndex]);
 
   if (year == null || month == null || day == null) {
     return null;
@@ -108,7 +134,7 @@ DateTime? _parseStrictIsoDate(String rawDate) {
   return parsed;
 }
 
-/// Розбирає список CSV-рядків і розділяє успішні записи та діагностику помилок.
+/// Розбирає список CSV-рядків [lines] і розділяє успішні записи та помилки.
 ({List<BoardGame> parsedGames, List<String> parseErrors}) parseAllGames(
   List<String> lines,
 ) {

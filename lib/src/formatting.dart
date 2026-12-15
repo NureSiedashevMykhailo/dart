@@ -33,18 +33,22 @@ const String demoExistingTitleQuery = 'Дюна';
 /// Запит пошуку відсутньої гри для перевірки безпечного `firstWhere`.
 const String demoMissingTitleQuery = 'Монополія';
 
-/// Маскує серійний номер у коді каталогу формату `BGC-YYYY-NNNN` через `replaceAllMapped`.
+const String _prefixGroup = 'prefix';
+const String _yearGroup = 'year';
+const String _serialGroup = 'serial';
+
+/// Маскує серійний номер у коді каталогу [catalogCode] формату `BGC-YYYY-NNNN` через `replaceAllMapped`.
 ///
 /// Приклад: `BGC-2025-0319` -> `BGC-2025-**19`.
 String maskCatalogCode(String catalogCode) {
   return catalogCode.replaceAllMapped(catalogCodePattern, (match) {
     if (match is! RegExpMatch) {
-      return match.group(0) ?? catalogCode;
+      return catalogCode;
     }
 
-    final prefix = match.namedGroup('prefix') ?? '';
-    final year = match.namedGroup('year') ?? '';
-    final serial = match.namedGroup('serial') ?? '';
+    final prefix = match.namedGroup(_prefixGroup) ?? '';
+    final year = match.namedGroup(_yearGroup) ?? '';
+    final serial = match.namedGroup(_serialGroup) ?? '';
     final tail = serial.length >= visibleSerialDigits
         ? serial.substring(serial.length - visibleSerialDigits)
         : serial;
@@ -53,13 +57,13 @@ String maskCatalogCode(String catalogCode) {
   });
 }
 
-/// Обчислює тривалість перебування гри [game] в каталозі клубу як [Duration].
+/// Обчислює тривалість перебування гри [game] в каталозі клубу відносно [referenceDate] як [Duration].
 Duration calculateGameAge(BoardGame game, {DateTime? referenceDate}) {
   final anchor = referenceDate ?? clubReferenceDate;
   return anchor.difference(game.addedDate);
 }
 
-/// Формує структурований текстовий звіт клубу настільних ігор через [StringBuffer].
+/// Формує текстовий звіт із [validGames], [parseErrors] і [validationErrors] через [StringBuffer].
 String buildClubReport({
   required List<BoardGame> validGames,
   required List<String> parseErrors,
@@ -117,7 +121,8 @@ String buildClubReport({
     )
     ..writeln(
       '  - Середня складність ігор від $demoFromYear року: '
-      '${avgComplexityModern.toStringAsFixed(2)} / 5.00',
+      '${avgComplexityModern.toStringAsFixed(2)} / '
+      '${maxComplexityScore.toStringAsFixed(2)}',
     )
     ..writeln(
       '  - Максимальна тривалість партії (складність >= '
@@ -146,7 +151,7 @@ String buildClubReport({
   buffer.writeln('4. ГРУПУВАННЯ ТА АГРЕГАЦІЯ ЗА ВИДАВЦЯМИ');
   for (final stat in publisherStats) {
     buffer.writeln(
-      '  - ${stat.publisher}: ${stat.gameCount} ігор | '
+      '  - ${stat.publisher}: ігор: ${stat.gameCount} | '
       'сер. складність ${stat.averageComplexity.toStringAsFixed(2)} | '
       'сер. тривалість ${stat.averageDurationMinutes.toStringAsFixed(1)} хв',
     );

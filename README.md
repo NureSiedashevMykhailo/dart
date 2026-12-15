@@ -59,9 +59,9 @@ board_game_club/
 
 | Альтернатива з `pub.dev` | Призначення | Чому обрано стандартну бібліотеку `dart:core` |
 |---|---|---|
-| `package:collection` | Метод `firstOrNull`, групування `groupBy` | Пошук без `StateError` елегантно реалізується через `firstWhere(..., orElse: () => null)` на `Iterable<BoardGame?>`, а групування — через `Map.putIfAbsent` за один прохід $O(n)$. |
+| `package:collection` | Метод `firstOrNull`, групування `groupBy` | Пошук без `StateError` елегантно реалізується через `firstWhere(..., orElse: () => null)` на `Iterable<BoardGame?>`, а групування — через `Map.putIfAbsent` за один прохід `O(n)`. |
 | `package:csv` | Повноцінний RFC 4180 CSV-парсер | Вхідні дані мають фіксований роздільник `;` без екранованих лапок, тому `String.split` у поєднанні з `tryParse` простіший і прозоріший для демонстрації базових механізмів Dart. |
-| `package:intl` | Локалізоване форматування дат і чисел | Для ISO-даті (`YYYY-MM-DD`) та різниці дат у днях достатньо `DateTime.tryParse`, `DateTime.difference`, `Duration.inDays` і `padLeft`. |
+| `package:intl` | Локалізоване форматування дат і чисел | Для ISO-дати (`YYYY-MM-DD`) та різниці дат у днях достатньо `DateTime.tryParse`, `DateTime.difference`, `Duration.inDays` і `padLeft`. |
 | `package:lints` (залишено у `dev_dependencies`) | Статичний аналіз за Effective Dart | Не потрапляє до runtime-збірки, але забезпечує автоматичний контроль стилю, фінальності локальних змінних і наявності документації `public_member_api_docs`. |
 
 ---
@@ -83,7 +83,7 @@ board_game_club/
 
 ## 5. Запуск та перевірка інструментами Dart SDK
 
-Опорна версія середовища: **Dart SDK 3.14.3 (stable)**.
+Опорна версія середовища: **Dart SDK 3.13+ (перевірено на 3.14.3 stable)**.
 
 ```powershell
 # 1. Встановлення dev-залежностей (lints)

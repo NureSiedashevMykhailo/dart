@@ -78,3 +78,22 @@ List<String> validateBoardGame(BoardGame game) {
 
   return violations;
 }
+
+/// Валідує список розібраних ігор [games] і розділяє валідні записи та помилки.
+({List<BoardGame> validGames, List<String> validationErrors}) validateAllGames(
+  List<BoardGame> games,
+) {
+  final validGames = <BoardGame>[];
+  final validationErrors = <String>[];
+
+  for (final game in games) {
+    final violations = validateBoardGame(game);
+    if (violations.isEmpty) {
+      validGames.add(game);
+    } else {
+      validationErrors.add('"${game.title}": ${violations.join('; ')}');
+    }
+  }
+
+  return (validGames: validGames, validationErrors: validationErrors);
+}

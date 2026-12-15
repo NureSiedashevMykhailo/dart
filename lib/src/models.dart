@@ -44,7 +44,7 @@ typedef BoardGame = ({
   DateTime addedDate,
 });
 
-/// Результат розбору одного CSV-рядка: або [game], або текст помилки [error].
+/// Результат розбору одного CSV-рядка: або `game`, або текст помилки `error`.
 typedef ParseResult = ({BoardGame? game, String? error});
 
 /// Агрегована статистика ігор для одного видавця.

@@ -7,7 +7,7 @@ typedef ComplexityFilterCounter = ({
   int Function() matchedCount,
 });
 
-/// Конвеєр 1 (`where -> map -> fold`): сумарна тривалість партій для [playerCount] гравців.
+/// Конвеєр 1 (`where -> map -> fold`): сумарна тривалість партій із [games] для [playerCount] гравців.
 int totalDurationForPlayerCount(List<BoardGame> games, int playerCount) {
   return games
       .where(
@@ -18,7 +18,7 @@ int totalDurationForPlayerCount(List<BoardGame> games, int playerCount) {
       .fold(0, (sum, minutes) => sum + minutes);
 }
 
-/// Конвеєр 2 (`where -> map -> fold`): середня складність ігор, випущених не раніше [fromYear].
+/// Конвеєр 2 (`where -> map -> fold`): середня складність ігор із [games], випущених не раніше [fromYear].
 double averageComplexitySinceYear(List<BoardGame> games, int fromYear) {
   final summary = games
       .where((game) => game.releaseYear >= fromYear)
@@ -34,7 +34,7 @@ double averageComplexitySinceYear(List<BoardGame> games, int fromYear) {
   return summary.total / summary.count;
 }
 
-/// Конвеєр 3 (`where -> map -> fold`): максимальна тривалість партії серед ігор зі складністю >= [minComplexity].
+/// Конвеєр 3 (`where -> map -> fold`): максимальна тривалість партії серед ігор із [games] зі складністю >= [minComplexity].
 int maxDurationForComplexGames(List<BoardGame> games, double minComplexity) {
   return games
       .where((game) => game.complexity >= minComplexity)
@@ -42,7 +42,7 @@ int maxDurationForComplexGames(List<BoardGame> games, double minComplexity) {
       .fold(0, (maxVal, duration) => duration > maxVal ? duration : maxVal);
 }
 
-/// Безпечно шукає першу гру, назва якої містить підрядок [query] без ризику `StateError`.
+/// Безпечно шукає у [games] першу гру, назва якої містить підрядок [query], без ризику `StateError`.
 BoardGame? findGameByTitle(List<BoardGame> games, String query) {
   final normalizedQuery = query.trim().toLowerCase();
   if (normalizedQuery.isEmpty) {
@@ -58,7 +58,7 @@ BoardGame? findGameByTitle(List<BoardGame> games, String query) {
       );
 }
 
-/// Групує валідні записи ігор у словник за назвою видавця.
+/// Групує валідні записи ігор [games] у словник за назвою видавця.
 Map<String, List<BoardGame>> groupGamesByPublisher(List<BoardGame> games) {
   final grouped = <String, List<BoardGame>>{};
 
@@ -69,7 +69,7 @@ Map<String, List<BoardGame>> groupGamesByPublisher(List<BoardGame> games) {
   return grouped;
 }
 
-/// Обчислює агреговану статистику (кількість, середня складність і тривалість) по кожному видавцю.
+/// Обчислює агреговану статистику по кожному видавцю на основі [groupedGames].
 List<PublisherStats> aggregateByPublisher(
   Map<String, List<BoardGame>> groupedGames,
 ) {
