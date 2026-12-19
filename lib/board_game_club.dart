@@ -12,4 +12,6 @@ export 'src/loan_status.dart';
 export 'src/mixins.dart';
 export 'src/models.dart';
 export 'src/parser.dart';
+export 'src/recommendations.dart';
+export 'src/repository.dart';
 export 'src/validator.dart';
