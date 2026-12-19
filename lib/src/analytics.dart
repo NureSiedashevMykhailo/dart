@@ -8,7 +8,7 @@ typedef ComplexityFilterCounter = ({
 });
 
 /// Конвеєр 1 (`where -> map -> fold`): сумарна тривалість партій із [games] для [playerCount] гравців.
-int totalDurationForPlayerCount(List<BoardGame> games, int playerCount) {
+int totalDurationForPlayerCount(Iterable<BoardGame> games, int playerCount) {
   return games
       .where(
         (game) =>
@@ -19,7 +19,7 @@ int totalDurationForPlayerCount(List<BoardGame> games, int playerCount) {
 }
 
 /// Конвеєр 2 (`where -> map -> fold`): середня складність ігор із [games], випущених не раніше [fromYear].
-double averageComplexitySinceYear(List<BoardGame> games, int fromYear) {
+double averageComplexitySinceYear(Iterable<BoardGame> games, int fromYear) {
   final summary = games
       .where((game) => game.releaseYear >= fromYear)
       .map((game) => game.complexity)
@@ -35,7 +35,10 @@ double averageComplexitySinceYear(List<BoardGame> games, int fromYear) {
 }
 
 /// Конвеєр 3 (`where -> map -> fold`): максимальна тривалість партії серед ігор із [games] зі складністю >= [minComplexity].
-int maxDurationForComplexGames(List<BoardGame> games, double minComplexity) {
+int maxDurationForComplexGames(
+  Iterable<BoardGame> games,
+  double minComplexity,
+) {
   return games
       .where((game) => game.complexity >= minComplexity)
       .map((game) => game.durationMinutes)
@@ -43,7 +46,7 @@ int maxDurationForComplexGames(List<BoardGame> games, double minComplexity) {
 }
 
 /// Безпечно шукає у [games] першу гру, назва якої містить підрядок [query], без ризику `StateError`.
-BoardGame? findGameByTitle(List<BoardGame> games, String query) {
+BoardGame? findGameByTitle(Iterable<BoardGame> games, String query) {
   final normalizedQuery = query.trim().toLowerCase();
   if (normalizedQuery.isEmpty) {
     return null;
@@ -58,8 +61,8 @@ BoardGame? findGameByTitle(List<BoardGame> games, String query) {
       );
 }
 
-/// Групує валідні записи ігор [games] у словник за назвою видавця.
-Map<String, List<BoardGame>> groupGamesByPublisher(List<BoardGame> games) {
+/// Групує валідні об’єкти [games] у словник за назвою видавця.
+Map<String, List<BoardGame>> groupGamesByPublisher(Iterable<BoardGame> games) {
   final grouped = <String, List<BoardGame>>{};
 
   for (final game in games) {
@@ -95,9 +98,9 @@ List<PublisherStats> aggregateByPublisher(
   return stats;
 }
 
-/// Повертає нову відсортовану копію [games] за складністю без мутації вхідного списку.
+/// Повертає нову відсортовану копію [games] за складністю без мутації вхідної колекції.
 List<BoardGame> sortGamesByComplexity(
-  List<BoardGame> games, {
+  Iterable<BoardGame> games, {
   bool ascending = false,
 }) {
   final sorted = List<BoardGame>.of(games);
@@ -113,9 +116,9 @@ List<BoardGame> sortGamesByComplexity(
   return sorted;
 }
 
-/// Повертає нову відсортовану копію [games] за тривалістю партії без мутації вхідного списку.
+/// Повертає нову відсортовану копію [games] за тривалістю партії без мутації вхідної колекції.
 List<BoardGame> sortGamesByDuration(
-  List<BoardGame> games, {
+  Iterable<BoardGame> games, {
   bool ascending = true,
 }) {
   final sorted = List<BoardGame>.of(games);
