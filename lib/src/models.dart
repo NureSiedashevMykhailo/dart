@@ -1,3 +1,9 @@
+import 'board_game.dart';
+
+export 'board_game.dart';
+export 'complexity_tier.dart';
+export 'identifiable.dart';
+
 /// Роздільник полів у CSV-рядках каталогу ігор.
 const String csvSeparator = ';';
 
@@ -30,19 +36,6 @@ const int maxReleaseYear = 2026;
 
 /// Опорна дата для перевірки дат надходження та розрахунку віку записів.
 final DateTime clubReferenceDate = DateTime(2026, 12, 15);
-
-/// Запис настільної гри в каталозі клубу.
-typedef BoardGame = ({
-  String catalogCode,
-  String title,
-  String publisher,
-  int minPlayers,
-  int maxPlayers,
-  int durationMinutes,
-  double complexity,
-  int releaseYear,
-  DateTime addedDate,
-});
 
 /// Результат розбору одного CSV-рядка: або `game`, або текст помилки `error`.
 typedef ParseResult = ({BoardGame? game, String? error});

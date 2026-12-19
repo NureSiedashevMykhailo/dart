@@ -92,7 +92,7 @@ ParseResult parseBoardGame(String rawLine) {
     );
   }
 
-  final game = (
+  final game = BoardGame(
     catalogCode: catalogCode,
     title: title,
     publisher: publisher,
@@ -102,6 +102,7 @@ ParseResult parseBoardGame(String rawLine) {
     complexity: complexity,
     releaseYear: releaseYear,
     addedDate: addedDate,
+    complexityTier: ComplexityTier.fromScore(complexity),
   );
 
   return (game: game, error: null);
