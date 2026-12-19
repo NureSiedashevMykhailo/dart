@@ -1,3 +1,5 @@
+import 'extensions.dart';
+import 'mixins.dart';
 import 'models.dart';
 
 /// Максимальна тривалість швидкої партії у хвилинах.
@@ -63,7 +65,7 @@ class const BoardGame({
 
   /// Категорія складності гри.
   required final ComplexityTier complexityTier,
-}) implements Identifiable {
+}) extends CatalogItem with LabelPrintable {
   /// Створює незмінний екземпляр настільної гри з атрибутами каталогу.
   this;
 
@@ -131,7 +133,7 @@ class const BoardGame({
   String get id => catalogCode;
 
   /// Кількість повних днів перебування гри в каталозі відносно опорної дати.
-  int get ageInDays => clubReferenceDate.difference(addedDate).inDays;
+  int get ageInDays => addedDate.daysUntil(clubReferenceDate);
 
   /// Чи належить гра до швидких партій (до 45 хвилин включно).
   bool get isQuickGame => durationMinutes <= quickGameMaxMinutes;
